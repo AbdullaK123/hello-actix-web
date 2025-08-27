@@ -6,15 +6,16 @@ mod models;
 mod schemas;
 mod handlers;
 mod routes;
+mod auth;
 
 use actix_web::{web, App, HttpServer};
 use crate::services::PostsService;
 use crate::config::{create_pool};
-use dotenvy::dotenv;
+use crate::config::settings::get_settings;
 
 #[actix_web::main]
 async fn main() -> std::io::Result<()>{
-    dotenv().ok();
+    let settings = get_settings().unwrap();
     let pool = create_pool().await.unwrap();
     let posts_service = web::Data::new(PostsService::new(pool.clone()));
 
@@ -23,7 +24,7 @@ async fn main() -> std::io::Result<()>{
             .app_data(posts_service.clone())
             .configure(routes::posts_config)
     })
-        .bind("127.0.0.1:8080")?
+        .bind(format!("{}:{}", settings.host, settings.port))?
         .run()
         .await
 }
