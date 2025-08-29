@@ -5,6 +5,7 @@ edition = "2024"
 
 [dependencies]
 actix-web = "4.11.0"
+actix-web-httpauth = "0.8.2"
 anyhow = "1.0.98"
 argon2 = "0.5.3"
 chrono = { version = "0.4.41", features = ["serde"] }

@@ -9,9 +9,11 @@ mod routes;
 mod auth;
 
 use actix_web::{web, App, HttpServer};
+use actix_web_httpauth::middleware::HttpAuthentication;
 use crate::services::PostsService;
 use crate::config::{create_pool};
 use crate::config::settings::get_settings;
+use crate::middleware::jwt_middleware;
 
 #[actix_web::main]
 async fn main() -> std::io::Result<()>{

@@ -9,6 +9,34 @@ use argon2::{
     },
     Argon2
 };
+use chrono::{Duration, Utc};
+use jsonwebtoken::{
+    encode,
+    Header,
+    EncodingKey
+};
+use crate::config::get_settings;
+use uuid::Uuid;
+use crate::schemas::Claims;
+
+pub fn create_jwt(user_id: Uuid) -> Result<String, jsonwebtoken::errors::Error> {
+    let settings = get_settings().unwrap();
+    let expiration = Utc::now()
+        .checked_add_signed(Duration::hours(settings.jwt_expire_time as i64))
+        .expect("Time went backwards")
+        .timestamp() as usize;
+    let claims = Claims {
+        exp: expiration,
+        sub: user_id.to_string(),
+        iat: Utc::now().timestamp() as usize,
+    };
+    encode(
+        &Header::default(),
+        &claims,
+        &EncodingKey::from_secret(settings.secret_key.as_bytes())
+    )
+}
+
 
 pub fn hash_password(password: &str) -> Result<String, Error> {
     let salt = SaltString::generate(&mut OsRng);
